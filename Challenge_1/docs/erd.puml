@@ -1,0 +1,192 @@
+
+@startuml HR_Core_Simple_ERD
+
+!theme plain
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+skinparam entity {
+    BackgroundColor #F8FAFC
+    BorderColor #475569
+}
+
+title HR-Core - Database ERD
+
+' =================================
+' ENTERPRISE SIGNUP
+' =================================
+
+entity "enterprises" as enterprises {
+    * id : UUID <<PK>>
+    --
+    company_name : VARCHAR(150)
+    email : VARCHAR(150)
+    created_at : TIMESTAMP
+}
+
+' =================================
+' LOGIN & USER MANAGEMENT
+' =================================
+
+entity "users" as users {
+    * id : UUID <<PK>>
+    --
+    enterprise_id : UUID <<FK>>
+    full_name : VARCHAR(200)
+    email : VARCHAR(255) <<UNIQUE>>
+    password_hash : TEXT
+    phone_number : VARCHAR(30)
+    avatar_url : TEXT
+    account_status : VARCHAR(30)
+    email_verified_at : TIMESTAMPTZ
+    last_login_at : TIMESTAMPTZ
+    created_at : TIMESTAMPTZ
+    updated_at : TIMESTAMPTZ
+}
+
+' =================================
+' ROLE MANAGEMENT
+' =================================
+
+entity "roles" as roles {
+    * id : UUID <<PK>>
+    --
+    enterprise_id : UUID <<FK>>
+    role_name : VARCHAR(100)
+    role_code : VARCHAR(100)
+    description : TEXT
+    created_at : TIMESTAMPTZ
+}
+
+' =================================
+' PERMISSION MANAGEMENT
+' =================================
+
+entity "permissions" as permissions {
+    * id : UUID <<PK>>
+    --
+    permission_name : VARCHAR(150)
+    permission_code : VARCHAR(150) <<UNIQUE>>
+    module_name : VARCHAR(100)
+    description : TEXT
+    created_at : TIMESTAMPTZ
+}
+
+' =================================
+' USER ROLE MAPPING
+' =================================
+
+entity "user_roles" as user_roles {
+    * user_id : UUID <<PK, FK>>
+    * role_id : UUID <<PK, FK>>
+    --
+    assigned_at : TIMESTAMPTZ
+    assigned_by : UUID <<FK, NULL>>
+}
+
+' =================================
+' ROLE PERMISSION MAPPING
+' =================================
+
+entity "role_permissions" as role_permissions {
+    * role_id : UUID <<PK, FK>>
+    * permission_id : UUID <<PK, FK>>
+    --
+    granted_at : TIMESTAMPTZ
+}
+
+' =================================
+' DEPARTMENT MANAGEMENT
+' =================================
+
+entity "departments" as departments {
+    * id : UUID <<PK>>
+    --
+    enterprise_id : UUID <<FK>>
+    department_name : VARCHAR(100)
+    created_at : TIMESTAMP
+}
+
+' =================================
+' EMPLOYEE MANAGEMENT
+' =================================
+
+entity "employees" as employees {
+    * id : UUID <<PK>>
+    --
+    enterprise_id : UUID <<FK>>
+    user_id : UUID <<FK, NULL>>
+    department_id : UUID <<FK>>
+    manager_id : UUID <<FK, NULL>>
+    employee_name : VARCHAR(150)
+    email : VARCHAR(150)
+    phone : VARCHAR(30)
+    job_role : VARCHAR(100)
+    hire_date : DATE
+    salary : DECIMAL(15,2)
+    status : VARCHAR(30)
+}
+
+' =================================
+' PAYROLL HUB
+' =================================
+
+entity "payroll_periods" as payroll_periods {
+    * id : UUID <<PK>>
+    --
+    enterprise_id : UUID <<FK>>
+    period_code : VARCHAR(50)
+    start_date : DATE
+    end_date : DATE
+    payment_date : DATE
+    total_employees : INTEGER
+    total_amount : DECIMAL(15,2)
+    status : VARCHAR(30)
+}
+
+' =================================
+' PAYROLL MILESTONE
+' =================================
+
+entity "payroll_milestones" as payroll_milestones {
+    * id : UUID <<PK>>
+    --
+    payroll_period_id : UUID <<FK>>
+    task_name : VARCHAR(150)
+    status : VARCHAR(30)
+    progress : DECIMAL(5,2)
+    created_at : TIMESTAMP
+}
+
+' =================================
+' RELATIONSHIPS
+' =================================
+
+' Enterprise
+enterprises ||--o{ users : has
+enterprises ||--o{ roles : defines
+enterprises ||--o{ departments : has
+enterprises ||--o{ employees : employs
+enterprises ||--o{ payroll_periods : manages
+
+' User and Role
+users ||--o{ user_roles : assigned_roles
+roles ||--o{ user_roles : contains_users
+
+' Role and Permission
+roles ||--o{ role_permissions : has_permissions
+permissions ||--o{ role_permissions : assigned_to
+
+' User who assigns roles
+users |o--o{ user_roles : assigned_by
+
+' Employee
+departments ||--o{ employees : belongs_to
+users |o--o| employees : account
+employees |o--o{ employees : manages
+
+' Payroll
+payroll_periods ||--o{ payroll_milestones : contains
+
+@enduml
