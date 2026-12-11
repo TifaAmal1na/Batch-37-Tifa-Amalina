@@ -4,12 +4,12 @@ export default class Order {
     #items = [];
     #orderId;
 
-    constructor(orderId){
+    constructor({orderId}){
         this.#orderId = orderId;
     }
 
-    addItem(name, price, qty){
-        const item = new OrderItem(name, price, qty);
+    addItem({productName, unitPrice, quantity}){
+        const item = new OrderItem({productName, unitPrice, quantity});
         this.#items.push(item);
     }
     // menjumlahkan seluruh item.subtotal() dari array #items menggunakan .reduce(...) dengan nilai awal 0
