@@ -3,9 +3,8 @@ import BankAccount from "./BankAccount.js";
 const acc = new BankAccount({
   accountNumber: "ACC-1001",
   ownerName: "Kang Dian",
-  balance: 1000000
+  balance: 1000000,
 });
-
 
 // Memanggil method deposit untuk menyetor uang sebesar 500.000
 acc.deposit(500000);

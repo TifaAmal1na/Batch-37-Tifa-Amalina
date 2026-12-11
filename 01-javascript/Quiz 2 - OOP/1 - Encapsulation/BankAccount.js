@@ -4,7 +4,7 @@ export default class BankAccount {
   #ownerName;
   #balance;
 
-  constructor({accountNumber, ownerName, balance = 0}) {
+  constructor({ accountNumber, ownerName, balance = 0 }) {
     this.#accountNumber = accountNumber;
     this.#ownerName = ownerName;
     this.#balance = balance;
