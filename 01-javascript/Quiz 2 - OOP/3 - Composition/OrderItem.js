@@ -3,7 +3,7 @@ export default class OrderItem {
   #unitPrice;
   #quantity;
 
-  constructor({productName, unitPrice, quantity}) {
+  constructor({ productName, unitPrice, quantity }) {
     if (unitPrice <= 0 || quantity <= 0) {
       throw new RangeError("harga/quantity tidak boleh negatif atau nol");
     }
