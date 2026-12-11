@@ -1,6 +1,6 @@
 // 1. Buat class Vehicle dengan atribut brand, model, dan speed (nilai awal 0).
 export default class Vehicle {
-  constructor(brand, model, speed = 0) {
+  constructor({brand, model, speed = 0}) {
     this.brand = brand;
     this.model = model;
     this.speed = speed;

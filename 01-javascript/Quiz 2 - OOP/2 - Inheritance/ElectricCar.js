@@ -4,8 +4,8 @@ import Vehicle from './Vehicle.js';
 export default class ElectricCar extends Vehicle {
     #batteryLevel = 100;
 
-    constructor(brand, model, batteryLevel = 100){
-        super(brand, model);
+    constructor({brand, model, batteryLevel = 100}){
+        super({brand, model});
         if (batteryLevel < 0 || batteryLevel > 100){
             throw new RangeError("Battery level harus berada direntang 0..100")
         }
