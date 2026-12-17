@@ -13,18 +13,19 @@ import {
 const PERIOD = "2026-11";
 
 // 1. Mengambil data karyawan
-async function findEmployee() {
+export async function findEmployee() {
   await sleep(300);
 
   return employees;
 }
 
 // 2. Menghitung potongan absensi
-async function calculateAbsensi(employeeList) {
+export async function calculateAbsensi(employeeList) {
   await sleep(300);
 
   return employeeList.map((emp) => {
-    const attendance = attendances.find(
+    // memastikan setiap karyawan memiliki data absensi untuk PERIOD
+    const attendance = attendances.find( 
       (a) => a.employeeId === emp.id && a.period === PERIOD,
     );
 
@@ -32,10 +33,12 @@ async function calculateAbsensi(employeeList) {
       throw new Error(`Absensi ${emp.name} tidak ditemukan`);
     }
 
+    // Validasi total hari absensi
     const totalHari =
-      attendance.hadir + attendance.sakit + attendance.cuti + attendance.alpha;
+      attendance.hadir + attendance.sakit + attendance.cuti + attendance.alpha; // dari arr attendances data.js
 
-    if (totalHari !== attendance.hariKerja) {
+    // jika total tidak sama 
+    if (totalHari !== attendance.hariKerja) { // hari kerja jumlah diatas dibandingkan dengan hariKerja di data.js harus sama, jika tidak error
       throw new Error(`Data absensi ${emp.name} tidak valid`);
     }
 
@@ -49,11 +52,11 @@ async function calculateAbsensi(employeeList) {
 }
 
 // 3. Menghitung tunjangan perjalanan dinas
-async function calculateBusinessTrip(employeeList) {
+export async function calculateBusinessTrip(employeeList) {
   await sleep(300);
 
   return employeeList.map((emp) => {
-    // filter karna mengambil banyak data 
+    // menggunakan .filter karna mengambil banyak data 
     const trips = businessTrips.filter(
       (trip) =>
         trip.employeeId === emp.id &&
@@ -67,7 +70,7 @@ async function calculateBusinessTrip(employeeList) {
       const end = new Date(`${trip.endDate}T00:00:00`);
 
       // Menghitung jumlah hari termasuk tanggal awal dan akhir
-      const days = Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;
+      const days = Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;  // 1000 * 60 * 60 * 24 adalah total jumlah milidetik dalam 1 hari penuh (yaitu 86.400.000 milidetik) , +1 untuk hari. misal tanggal 12-10 default bakal tercacat 2 makanya di + 1 agat 12,11, dan 10 tercatat
 
       const allowance =
         days * trip.dailyAllowance +
@@ -85,7 +88,7 @@ async function calculateBusinessTrip(employeeList) {
 }
 
 // 4. Menghitung klaim medical dan BPJS
-async function calculateMedical(employeeList) {
+export async function calculateMedical(employeeList) {
   await sleep(300);
 
   return employeeList.map((emp) => {
@@ -121,11 +124,11 @@ async function calculateMedical(employeeList) {
 }
 
 // 5. Menghitung PPh 21
-async function calculateTaxPPH(employeeList, attendanceResult) {
+export async function calculateTaxPPH(employeeList, attendanceResult) {
   await sleep(300);
 
   return employeeList.map((emp) => {
-    const attendance = attendanceResult.find(
+    const attendance = attendanceResult.find( // array baru dibuat attendanceResult karna menggunakan map()
       (item) => item.employeeId === emp.id,
     );
     // .find digunakan untuk cari 1 data saja
@@ -195,12 +198,12 @@ async function calculateTaxPPH(employeeList, attendanceResult) {
 }
 
 // 6. Menggabungkan seluruh hasil menjadi payroll
-async function generatePayroll(
-  employeeList,
-  attendanceResult,
-  businessTripResult,
-  medicalResult,
-  taxResult,
+export async function generatePayroll(
+  employeeList, 
+  attendanceResult, // calculateAbsensi
+  businessTripResult, // calculateBusinessTrip
+  medicalResult, // calculateMedical
+  taxResult, // calculateTaxPPH
 ) {
   await sleep(300);
 
@@ -217,7 +220,8 @@ async function generatePayroll(
 
     const tax = taxResult.find((item) => item.employeeId === emp.id);
 
-    const totalPayroll =
+    //Tahap 6 lanjutan fungsi ini menerima semua hasil perhitungan lalu mencari data berdasarkan employeeId. Kemudian menghitung. Hasilnya berupa data payroll setiap karyawan yang berisi gaji pokok, tunjangan, potongan, dan gaji bersih.
+    const totalPayroll = 
       emp.salary +
       businessTrip.totalBusinessTrip +
       medical.totalMedical -
@@ -240,7 +244,7 @@ async function generatePayroll(
 }
 
 // 7. Membuat ringkasan payroll
-async function generatePayrollSummary(payrollList) {
+export async function generatePayrollSummary(payrollList) {
   await sleep(300);
 
   const summary = payrollList.reduce(
@@ -270,42 +274,3 @@ async function generatePayrollSummary(payrollList) {
 
   return summary;
 }
-
-// 8. Menjalankan seluruh proses
-async function main() {
-  try {
-    // Ambil data karyawan terlebih dahulu
-    const employeeList = await findEmployee();
-
-    // Tiga proses independen dijalankan bersamaan
-    const [attendanceResult, businessTripResult, medicalResult] =
-      await Promise.all([
-        calculateAbsensi(employeeList),
-        calculateBusinessTrip(employeeList),
-        calculateMedical(employeeList),
-      ]);
-
-    // PPh membutuhkan hasil perhitungan absensi
-    const taxResult = await calculateTaxPPH(employeeList, attendanceResult);
-
-    // Gabungkan seluruh hasil perhitungan
-    const payrollList = await generatePayroll(
-      employeeList,
-      attendanceResult,
-      businessTripResult,
-      medicalResult,
-      taxResult,
-    );
-
-    // Buat ringkasan payroll
-    const payrollSummary = await generatePayrollSummary(payrollList);
-
-    console.log(payrollList);
-
-    console.log(payrollSummary);
-  } catch (error) {
-    console.error("Gagal memproses payroll:", error.message);
-  }
-}
-
-main();
