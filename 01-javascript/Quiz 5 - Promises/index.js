@@ -1,13 +1,13 @@
 // Tahap 1 Import fungsi dari payroll.js
+import { findEmployee } from "./services/employee.services.js";
+import { calculateAbsensi } from "./services/attendance.services.js";
+import { calculateBusinessTrip } from "./services/business-trip.services.js";
+import { calculateMedical } from "./services/medical.services.js";
+import { calculateTaxPPH } from "./services/tax.services.js";
 import {
-  findEmployee,
-  calculateAbsensi,
-  calculateBusinessTrip,
-  calculateMedical,
-  calculateTaxPPH,
   generatePayroll,
   generatePayrollSummary,
-} from "./payroll.js";
+} from "./services/payroll.services.js";
 
 // 8. Menjalankan seluruh proses
 async function main() {
@@ -54,7 +54,6 @@ async function main() {
 
 // tahap 2 Memanggil main()
 main();
-
 
 /*
 PS C:\Users\tfaam\Documents\CODE.ID\01-javascript\Quiz 5 - Promises> node main.js
