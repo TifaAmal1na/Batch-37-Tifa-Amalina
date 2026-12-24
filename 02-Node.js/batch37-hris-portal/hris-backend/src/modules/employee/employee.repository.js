@@ -44,8 +44,31 @@ const EmployeeRepository = {
   },
 
   async create(data) {
-    const employee = await Employee.create(data);
-    return employee.get({ plain: true });
+    const sequelize = Employee.sequelize;
+
+    return sequelize.transaction(async (transaction) => {
+      // Mencegah insert bersamaan saat sequence diselaraskan
+      await sequelize.query("LOCK TABLE hr.employees IN EXCLUSIVE MODE", {
+        transaction,
+      });
+
+      // Sinkronisasi sequence dengan employee_id terbesar
+      await sequelize.query(
+        `
+      SELECT setval(
+        pg_get_serial_sequence('"hr"."employees"', 'employee_id'),
+        COALESCE((SELECT MAX(employee_id) FROM hr.employees), 1),
+        EXISTS(SELECT 1 FROM hr.employees)
+      )
+      `,
+        { transaction },
+      );
+
+      // Insert employee
+      const employee = await Employee.create(data, { transaction });
+
+      return employee.get({ plain: true });
+    });
   },
 
   async update(employeeId, data) {
