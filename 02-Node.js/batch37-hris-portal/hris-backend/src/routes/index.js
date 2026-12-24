@@ -6,5 +6,6 @@ router.use('/auth/oauth', require('../modules/oauth'));
 router.use('/auth', require('../modules/auth'));
 router.use('/region', require('../modules/region'));
 router.use('/department', require('../modules/department'));
+router.use('/employee', require('../modules/employee'));
 
 module.exports = router;
