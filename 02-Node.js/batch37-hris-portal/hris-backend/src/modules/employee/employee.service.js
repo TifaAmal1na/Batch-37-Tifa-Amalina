@@ -5,8 +5,61 @@ const AppError = require("../../shared/utils/AppError");
 const createEmployeeService = (employeeRepository) => {
   const findOrFail = async (employeeId) => {
     const employee = await employeeRepository.findById(employeeId);
-    if (!employee) throw new AppError("Employee tidak ditemukan", 404);
+
+    if (!employee) {
+      throw new AppError("Employee tidak ditemukan", 404);
+    }
+
     return employee;
+  };
+
+  // Validasi manager untuk create dan update
+  const validateManager = async ({
+    managerId,
+    departmentId,
+    employeeId = null,
+  }) => {
+    // Manager boleh NULL
+    if (managerId == null) return;
+
+    // Manager tidak boleh dirinya sendiri
+    if (employeeId != null && Number(managerId) === Number(employeeId)) {
+      throw new AppError(
+        "Employee tidak boleh menjadi manager untuk dirinya sendiri",
+        400,
+      );
+    }
+
+    const manager = await employeeRepository.findManagerById(managerId);
+
+    if (!manager) {
+      throw new AppError("Manager tidak ditemukan", 404);
+    }
+
+    // Manager harus aktif
+    if (manager.employment_status !== "ACTIVE") {
+      throw new AppError("Manager harus berstatus ACTIVE", 400);
+    }
+
+    console.log({
+  employeeId,
+  managerId,
+  departmentId,
+  managerDepartmentId: manager.department_id,
+  managerStatus: manager.employment_status,
+});
+
+    // Department harus sama jika keduanya memiliki department
+    if (
+      departmentId != null &&
+      manager.department_id != null &&
+      Number(departmentId) !== Number(manager.department_id)
+    ) {
+      throw new AppError(
+        "Manager harus berasal dari department yang sama",
+        400,
+      );
+    }
   };
 
   return {
@@ -55,24 +108,51 @@ const createEmployeeService = (employeeRepository) => {
         }
       }
 
-      // 4. Cek manager jika diisi
-      if (data.manager_id != null) {
-        const manager = await employeeRepository.findManagerById(
-          data.manager_id,
-        );
-
-        if (!manager) {
-          throw new AppError("Manager tidak ditemukan", 404);
-        }
-      }
-
+      // 4. Validasi manager
+      await validateManager({
+        managerId: data.manager_id,
+        departmentId: data.department_id,
+      });
       // 5. Simpan employee
       return employeeRepository.create(data);
     },
 
     async updateEmployee(employeeId, data) {
-      await findOrFail(employeeId);
+      // 1. Ambil employee saat ini
+      const currentEmployee = await findOrFail(employeeId);
+
+      // 2. Validasi department jika diubah
+      if (data.department_id != null) {
+        const department = await employeeRepository.findDepartmentById(
+          data.department_id,
+        );
+
+        if (!department) {
+          throw new AppError("Department tidak ditemukan", 404);
+        }
+      }
+
+      // 3. Tentukan manager dan department akhir
+      const effectiveManagerId =
+        data.manager_id !== undefined
+          ? data.manager_id
+          : currentEmployee.manager_id;
+
+      const effectiveDepartmentId =
+        data.department_id !== undefined
+          ? data.department_id
+          : currentEmployee.department_id;
+
+      // 4. Validasi manager
+      await validateManager({
+        managerId: effectiveManagerId,
+        departmentId: effectiveDepartmentId,
+        employeeId,
+      });
+
+      // 5. Simpan perubahan
       await employeeRepository.update(employeeId, data);
+
       return findOrFail(employeeId);
     },
 
