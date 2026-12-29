@@ -29,17 +29,59 @@ const createDepartmentService = (departmentRepository) => {
 
     //getDepartmentById: findOrFail,
 
-    createDepartment: (data) => departmentRepository.create(data),
+    async createDepartment(data) {
+      const existingDepartment = await departmentRepository.findByName(
+        data.department_name,
+      );
+
+      if (existingDepartment) {
+        throw new AppError("Department name sudah ada", 409);
+      }
+
+      return departmentRepository.create(data);
+    },
 
     async updateDepartment(departmentId, data) {
       await findOrFail(departmentId);
+
+      if (data.department_name !== undefined) {
+        const existingDepartment = await departmentRepository.findByName(
+          data.department_name,
+          departmentId,
+        );
+
+        if (existingDepartment) {
+          throw new AppError("Department name sudah ada", 409);
+        }
+      }
+
       await departmentRepository.update(departmentId, data);
-      return findOrFail(departmentId);
+
+      return getDepartmentById(departmentId);
     },
 
     async deleteDepartment(departmentId) {
       await findOrFail(departmentId);
+
+      const hasDependencies =
+        await departmentRepository.hasDependencies(departmentId);
+
+      if (hasDependencies) {
+        throw new AppError(
+          "Department tidak dapat dihapus karena masih digunakan oleh Employee",
+          409,
+        );
+      }
+
       await departmentRepository.remove(departmentId);
+    },
+
+    async hasDependencies(departmentId) {
+      const employeeCount = await Employee.count({
+        where: { department_id: departmentId },
+      });
+
+      return employeeCount > 0;
     },
 
     async getDepartmentById(departmentId) {

@@ -179,6 +179,30 @@ const createEmployeeService = (employeeRepository) => {
 
     async deleteEmployee(employeeId) {
       await findOrFail(employeeId);
+
+      const dependencies = await employeeRepository.hasDependencies(employeeId);
+
+      if (dependencies.isUsedAsManager) {
+        throw new AppError(
+          "Employee tidak dapat dihapus karena masih menjadi manager bagi employee lain",
+          409,
+        );
+      }
+
+      if (dependencies.hasDependents) {
+        throw new AppError(
+          "Employee tidak dapat dihapus karena masih memiliki data dependent",
+          409,
+        );
+      }
+
+      if (dependencies.hasBankAccounts) {
+        throw new AppError(
+          "Employee tidak dapat dihapus karena masih memiliki data rekening bank",
+          409,
+        );
+      }
+
       await employeeRepository.remove(employeeId);
     },
 

@@ -1,6 +1,6 @@
 // src/modules/employee/employee.repository.js
 const { Op } = require("sequelize");
-const { Employee, Job, Department } = require("../../database/models");
+const { Employee, Job, Department,   Dependent, EmployeeBankAccount } = require("../../database/models");
 
 const EmployeeRepository = {
   findAll({ page, limit, search, sortBy, order }) {
@@ -11,7 +11,6 @@ const EmployeeRepository = {
         { last_name: { [Op.iLike]: `%${search}%` } },
         { email: { [Op.iLike]: `%${search}%` } },
       ];
-
     }
 
     return Employee.findAndCountAll({
@@ -65,39 +64,37 @@ const EmployeeRepository = {
   },
 
   async create(data) {
-    const sequelize = Employee.sequelize;
-
-    return sequelize.transaction(async (transaction) => {
-      // Mencegah insert bersamaan saat sequence diselaraskan
-      await sequelize.query("LOCK TABLE hr.employees IN EXCLUSIVE MODE", {
-        transaction,
-      });
-
-      // Sinkronisasi sequence dengan employee_id terbesar
-      await sequelize.query(
-        `
-      SELECT setval(
-        pg_get_serial_sequence('"hr"."employees"', 'employee_id'),
-        COALESCE((SELECT MAX(employee_id) FROM hr.employees), 1),
-        EXISTS(SELECT 1 FROM hr.employees)
-      )
-      `,
-        { transaction },
-      );
-
-      // Insert employee
-      const employee = await Employee.create(data, { transaction });
-
-      return employee.get({ plain: true });
-    });
+    const employee = await Employee.create(data);
+    return employee.get({ plain: true });
   },
-
   async update(employeeId, data) {
     await Employee.update(data, { where: { employee_id: employeeId } });
   },
 
   async remove(employeeId) {
     await Employee.destroy({ where: { employee_id: employeeId } });
+  },
+
+  async hasDependencies(employeeId) {
+    const [managerCount, dependentCount, bankAccountCount] = await Promise.all([
+      Employee.count({
+        where: { manager_id: employeeId },
+      }),
+
+      Dependent.count({
+        where: { employee_id: employeeId },
+      }),
+
+      EmployeeBankAccount.count({
+        where: { employee_id: employeeId },
+      }),
+    ]);
+
+    return {
+      isUsedAsManager: managerCount > 0,
+      hasDependents: dependentCount > 0,
+      hasBankAccounts: bankAccountCount > 0,
+    };
   },
 
   findByIdWithRelations(employeeId) {

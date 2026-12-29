@@ -1,6 +1,6 @@
 // src/modules/department/department.repository.js
 const { Op } = require("sequelize");
-const { Department, Location } = require("../../database/models");
+const { Department, Location, Employee } = require("../../database/models");
 
 const DepartmentRepository = {
   findAll({ page, limit, search, sortBy, order }) {
@@ -9,21 +9,14 @@ const DepartmentRepository = {
 
     return Department.findAndCountAll({
       where,
-      // attributes: {
-      //   exclude: ["location_id"],
-      // },
+      attributes: {
+        exclude: ["location_id"],
+      },
       include: [
         {
           model: Location,
           as: "location",
-          attributes: [
-            "location_id",
-            "street_address",
-            // "postal_code",
-            // "city",
-            // "state_province",
-            // "country_id",
-          ],
+          attributes: ["location_id", "street_address"],
         },
       ],
       limit,
@@ -48,23 +41,43 @@ const DepartmentRepository = {
     await Department.destroy({ where: { department_id: departmentId } });
   },
 
+  async hasDependencies(departmentId) {
+    const employeeCount = await Employee.count({
+      where: {
+        department_id: departmentId,
+      },
+    });
+
+    return employeeCount > 0;
+  },
+
   findByIdWithLocation: (departmentId) =>
     Department.findByPk(departmentId, {
+      exclude: ["location_id"],
       include: [
         {
           model: Location,
           as: "location",
-          attributes: [
-            "location_id",
-            "street_address",
-            // "postal_code",
-            // "city",
-            // "state_province",
-            // "country_id",
-          ],
+          attributes: ["location_id", "street_address"],
         },
       ],
     }),
+
+  async findByName(departmentName, excludeId = null) {
+    const where = {
+      department_name: {
+        [Op.iLike]: departmentName.trim(),
+      },
+    };
+
+    if (excludeId !== null) {
+      where.department_id = {
+        [Op.ne]: excludeId,
+      };
+    }
+
+    return Department.findOne({ where, raw: true });
+  },
 };
 
 module.exports = DepartmentRepository;
