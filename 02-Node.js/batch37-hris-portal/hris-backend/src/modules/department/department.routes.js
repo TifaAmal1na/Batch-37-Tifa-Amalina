@@ -1,4 +1,5 @@
 // src/modules/department/department.route.js
+// mendefinisikan endpoint yang tersedia pada modul Department, termasuk HTTP method, middleware, dan controller yang akan dijalankan.
 const express = require("express");
 
 const DepartmentRepository = require("./department.repository");
@@ -9,7 +10,7 @@ const schemas = require("./department.validator");
 const AuthRepository = require("../auth/auth.repository");
 const createAuthenticate = require("../../shared/middlewares/authenticate");
 const authorize = require("../../shared/middlewares/authorize");
-const validate = require("../../shared/middlewares/validate");
+const validate = require("../../shared/middlewares/validate"); // bertugas menjalankan validasi berdasarkan schema Zod yang diberikan.
 
 // Dependency Injection: Repository -> Service -> Controller
 const departmentService = createDepartmentService(DepartmentRepository);
@@ -39,7 +40,7 @@ router.post(
 );
 
 // {{base_dev_url}}/api/department/6
-router.put(
+router.patch(
   "/:id",
   // authorize("department:write"),
   validate({

@@ -34,10 +34,15 @@ const createDepartmentSchema = z.strictObject({
   department_name: departmentName,
   location_id: locationId,
 });
-const updateDepartmentSchema = z.strictObject({
-  department_name: departmentName,
-  location_id: locationId,
-});
+
+// PUT UPDATE SEMUA DATA
+// const updateDepartmentSchema = z.strictObject({
+//   department_name: departmentName,
+//   location_id: locationId,
+// });
+
+// PATCH DATA YANG DIMAU AJA, TAPI JIKA METHOD TETAP PUT DENGAN PENERAPAPAN INI GAADA BEDANYA
+const updateDepartmentSchema = createDepartmentSchema.partial();
 
 module.exports = {
   departmentIdParam,

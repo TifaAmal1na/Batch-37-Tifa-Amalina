@@ -11,14 +11,35 @@ const EmployeeRepository = {
         { last_name: { [Op.iLike]: `%${search}%` } },
         { email: { [Op.iLike]: `%${search}%` } },
       ];
+
     }
 
     return Employee.findAndCountAll({
       where,
+      attributes: {
+        exclude: ["createdAt", "updatedAt"],
+      },
+      include: [
+        {
+          model: Job,
+          as: "job",
+          attributes: ["job_id", "job_title"],
+        },
+        {
+          model: Department,
+          as: "department",
+          attributes: ["department_id", "department_name"],
+        },
+        {
+          model: Employee,
+          as: "manager",
+          attributes: ["employee_id", "first_name", "last_name"],
+        },
+      ],
       limit,
       offset: (page - 1) * limit,
       order: [[sortBy, order.toUpperCase()]],
-      raw: true,
+      distinct: true,
     });
   },
 
@@ -81,16 +102,24 @@ const EmployeeRepository = {
 
   findByIdWithRelations(employeeId) {
     return Employee.findByPk(employeeId, {
+      attributes: {
+        exclude: ["createdAt", "updatedAt"],
+      },
       include: [
         {
           model: Job,
           as: "job",
-          attributes: ["job_id", "job_title", "min_salary", "max_salary"],
+          attributes: ["job_id", "job_title"],
         },
         {
           model: Department,
           as: "department",
-          attributes: ["department_id", "department_name", "location_id"],
+          attributes: ["department_id", "department_name"],
+        },
+        {
+          model: Employee,
+          as: "manager",
+          attributes: ["employee_id", "first_name", "last_name"],
         },
       ],
     });

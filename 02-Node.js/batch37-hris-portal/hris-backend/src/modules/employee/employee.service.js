@@ -13,6 +13,13 @@ const createEmployeeService = (employeeRepository) => {
     return employee;
   };
 
+  // Helper validasi tanggal
+  const validateTerminationDate = ({ hireDate, terminationDate }) => {
+    if (terminationDate != null && terminationDate < hireDate) {
+      throw new AppError("termination_date tidak boleh sebelum hire_date", 400);
+    }
+  };
+
   // Validasi manager untuk create dan update
   const validateManager = async ({
     managerId,
@@ -40,14 +47,6 @@ const createEmployeeService = (employeeRepository) => {
     if (manager.employment_status !== "ACTIVE") {
       throw new AppError("Manager harus berstatus ACTIVE", 400);
     }
-
-    console.log({
-  employeeId,
-  managerId,
-  departmentId,
-  managerDepartmentId: manager.department_id,
-  managerStatus: manager.employment_status,
-});
 
     // Department harus sama jika keduanya memiliki department
     if (
@@ -90,6 +89,11 @@ const createEmployeeService = (employeeRepository) => {
         throw new AppError("Email sudah digunakan", 409);
       }
 
+      validateTerminationDate({
+        hireDate: data.hire_date,
+        terminationDate: data.termination_date,
+      });
+
       // 2. Cek job
       const job = await employeeRepository.findJobById(data.job_id);
 
@@ -120,6 +124,23 @@ const createEmployeeService = (employeeRepository) => {
     async updateEmployee(employeeId, data) {
       // 1. Ambil employee saat ini
       const currentEmployee = await findOrFail(employeeId);
+
+      // Jika hire_date dikirim oleh client, gunakan nilai baru. Jika tidak dikirim, gunakan hire_date yang tersimpan di database.
+      const effectiveHireDate =
+        data.hire_date !== undefined
+          ? data.hire_date
+          : currentEmployee.hire_date;
+
+      // Jika termination_date dikirim, gunakan nilai baru. Jika tidak dikirim, gunakan nilai yang tersimpan di database.
+      const effectiveTerminationDate =
+        data.termination_date !== undefined
+          ? data.termination_date
+          : currentEmployee.termination_date;
+
+      validateTerminationDate({
+        hireDate: effectiveHireDate,
+        terminationDate: effectiveTerminationDate,
+      });
 
       // 2. Validasi department jika diubah
       if (data.department_id != null) {

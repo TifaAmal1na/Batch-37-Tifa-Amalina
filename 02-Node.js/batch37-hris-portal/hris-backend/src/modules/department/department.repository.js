@@ -9,15 +9,31 @@ const DepartmentRepository = {
 
     return Department.findAndCountAll({
       where,
+      // attributes: {
+      //   exclude: ["location_id"],
+      // },
+      include: [
+        {
+          model: Location,
+          as: "location",
+          attributes: [
+            "location_id",
+            "street_address",
+            // "postal_code",
+            // "city",
+            // "state_province",
+            // "country_id",
+          ],
+        },
+      ],
       limit,
       offset: (page - 1) * limit,
       order: [[sortBy, order.toUpperCase()]],
-      raw: true,
+      distinct: true,
     });
   },
 
-  findById: (departmentId) =>
-    Department.findByPk(departmentId, { raw: true }),
+  findById: (departmentId) => Department.findByPk(departmentId, { raw: true }),
 
   async create(data) {
     const department = await Department.create(data);
@@ -41,10 +57,10 @@ const DepartmentRepository = {
           attributes: [
             "location_id",
             "street_address",
-            "postal_code",
-            "city",
-            "state_province",
-            "country_id",
+            // "postal_code",
+            // "city",
+            // "state_province",
+            // "country_id",
           ],
         },
       ],

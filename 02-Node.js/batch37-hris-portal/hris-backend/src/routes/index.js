@@ -1,4 +1,5 @@
 // src/routes/index.js
+// sebagai router utama aplikasi yang menghubungkan URL API dengan masing-masing modul.
 const router = require('express').Router();
 
 router.get('/health', (req, res) => res.json({ status: 'ok' }));

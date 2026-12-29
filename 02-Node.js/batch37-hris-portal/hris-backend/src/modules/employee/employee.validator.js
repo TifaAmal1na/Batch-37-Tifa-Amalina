@@ -115,15 +115,8 @@ const listEmployeesQuery = z.object({
   order: z.enum(["asc", "desc"]).default("asc"),
 });
 
-// const DepartmentId = z.coerce.number().int().positive({
-//   message: "department_id harus berupa angka positif",
-// });
-
-// const JobId = z.coerce.number().int().positive({
-//   message: "job_id harus berupa angka positif",
-// });
-
-const createEmployeeSchema = z.strictObject({
+// 1. POST
+const employeeSchema = z.strictObject({
   first_name: firstName,
   last_name: lastName,
   email: email,
@@ -137,6 +130,19 @@ const createEmployeeSchema = z.strictObject({
   employment_type: employmentType,
   termination_date: terminationDate,
 });
+
+// 2. POST: termination_date tidak boleh sebelum hire_date
+const createEmployeeSchema = employeeSchema.refine(
+  (data) => {
+    if (!data.termination_date) return true;
+
+    return data.termination_date >= data.hire_date;
+  },
+  {
+    message: "termination_date tidak boleh sebelum hire_date",
+    path: ["termination_date"],
+  },
+);
 
 // const updateEmployeeSchema = z.strictObject({
 //   first_name: firstName,
@@ -154,7 +160,18 @@ const createEmployeeSchema = z.strictObject({
 // });
 
 // PATCH: semua field boleh tidak dikirim
-const updateEmployeeSchema = createEmployeeSchema.partial();
+const updateEmployeeSchema = employeeSchema.partial().refine(
+  (data) => {
+    // Validasi jika kedua tanggal dikirim
+    if (!data.hire_date || !data.termination_date) return true;
+
+    return data.termination_date >= data.hire_date;
+  },
+  {
+    message: "termination_date tidak boleh sebelum hire_date",
+    path: ["termination_date"],
+  },
+);
 
 module.exports = {
   employeeIdParam,
