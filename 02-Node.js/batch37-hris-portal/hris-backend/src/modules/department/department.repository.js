@@ -53,7 +53,9 @@ const DepartmentRepository = {
 
   findByIdWithLocation: (departmentId) =>
     Department.findByPk(departmentId, {
-      exclude: ["location_id"],
+      attributes: {
+        exclude: ["location_id"],
+      },
       include: [
         {
           model: Location,

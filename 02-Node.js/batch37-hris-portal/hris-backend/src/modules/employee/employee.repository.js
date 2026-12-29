@@ -1,6 +1,12 @@
 // src/modules/employee/employee.repository.js
 const { Op } = require("sequelize");
-const { Employee, Job, Department,   Dependent, EmployeeBankAccount } = require("../../database/models");
+const {
+  Employee,
+  Job,
+  Department,
+  Dependent,
+  EmployeeBankAccount,
+} = require("../../database/models");
 
 const EmployeeRepository = {
   findAll({ page, limit, search, sortBy, order }) {
@@ -16,7 +22,13 @@ const EmployeeRepository = {
     return Employee.findAndCountAll({
       where,
       attributes: {
-        exclude: ["createdAt", "updatedAt"],
+        exclude: [
+          "createdAt",
+          "updatedAt",
+          "job_id",
+          "department_id",
+          "manager_id",
+        ],
       },
       include: [
         {
@@ -100,7 +112,13 @@ const EmployeeRepository = {
   findByIdWithRelations(employeeId) {
     return Employee.findByPk(employeeId, {
       attributes: {
-        exclude: ["createdAt", "updatedAt"],
+        exclude: [
+          "createdAt",
+          "updatedAt",
+          "job_id",
+          "department_id",
+          "manager_id",
+        ],
       },
       include: [
         {
