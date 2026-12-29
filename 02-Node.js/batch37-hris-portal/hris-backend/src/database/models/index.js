@@ -29,6 +29,7 @@ const Dependent = load("./hr/dependent");
 const EmployeeBankAccount = load("./hr/employee_bank_account");
 const Overtime = load("./finance/overtime");
 const BusinessTrip = load("./finance/business_trip");
+const Attendance = load("./finance/attendance");
 
 
 // RELASI AUTH
@@ -128,6 +129,21 @@ BusinessTrip.options.updatedAt = false;
 BusinessTrip._timestampAttributes.updatedAt = null;
 BusinessTrip.removeAttribute("updatedAt");
 
+
+Attendance.belongsTo(Employee, {
+  as: "employee",
+  foreignKey: "employee_id",
+});
+
+Employee.hasMany(Attendance, {
+  as: "attendances",
+  foreignKey: "employee_id",
+});
+
+Attendance.options.updatedAt = false;
+Attendance._timestampAttributes.updatedAt = null;
+Attendance.removeAttribute("updatedAt");
+
 module.exports = {
   sequelize,
   // auth
@@ -155,4 +171,5 @@ module.exports = {
   // Model lainnya
   Overtime,
   BusinessTrip,
+  Attendance,
 };

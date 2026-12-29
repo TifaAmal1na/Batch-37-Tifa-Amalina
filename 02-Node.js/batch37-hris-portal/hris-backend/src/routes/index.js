@@ -9,7 +9,7 @@ router.use('/region', require('../modules/region'));
 router.use('/department', require('../modules/department'));
 router.use('/employee', require('../modules/employee'));
 router.use("/overtime", require("../modules/overtime"));
-// router.use("/attendances", require("../modules/attendances"));
+router.use("/attendances", require("../modules/attendances"));
 router.use("/business_trip", require("../modules/business_trip"));
 
 module.exports = router;

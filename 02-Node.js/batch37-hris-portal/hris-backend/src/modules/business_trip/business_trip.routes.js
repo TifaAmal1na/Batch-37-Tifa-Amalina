@@ -1,7 +1,3 @@
-// src/modules/trip/trip.route.js
-// mendefinisikan endpoint yang tersedia pada modul trip, termasuk HTTP method, middleware, dan controller yang akan dijalankan.
-// src/modules/business_trip/business_trip.routes.js
-
 const express = require("express");
 
 const BusinessTripRepository = require("./business_trip.repository");
@@ -16,10 +12,12 @@ const validate = require("../../shared/middlewares/validate");
 // Dependency Injection: Repository -> Service -> Controller
 const businessTripService = createBusinessTripService(
   BusinessTripRepository,
-  EmployeeRepository
+  EmployeeRepository,
 );
+
 const businessTripController =
   createBusinessTripController(businessTripService);
+
 // const authenticate = createAuthenticate(AuthRepository);
 
 const router = express.Router();
@@ -28,35 +26,39 @@ const router = express.Router();
 router.get(
   "/",
   // authorize("trip:read"),
- validate(schemas.listBusinessTripsQuery, "query"),
-  businessTripController.getAll
+  validate({ query: schemas.listBusinessTripsQuery }),
+  businessTripController.getAll,
 );
+
 router.get(
   "/:id",
   // authorize("trip:read"),
-  validate(schemas.tripIdParam, "params"),
-  businessTripController.getById
+  validate({ params: schemas.tripIdParam }),
+  businessTripController.getById,
 );
+
 router.post(
   "/",
   // authorize("trip:write"),
-  validate(schemas.createBusinessTripSchema, "body"),
-  businessTripController.create
+  validate({ body: schemas.createBusinessTripSchema }),
+  businessTripController.create,
 );
 
-// {{base_dev_url}}/api/trip/6
 router.patch(
   "/:id",
   // authorize("trip:write"),
-  validate(schemas.tripIdParam, "params"),
-  validate(schemas.updateBusinessTripSchema, "body"),
-  businessTripController.update
+  validate({
+    params: schemas.tripIdParam,
+    body: schemas.updateBusinessTripSchema,
+  }),
+  businessTripController.update,
 );
+
 router.delete(
   "/:id",
   // authorize("trip:delete"),
-  validate(schemas.tripIdParam, "params"),
-  businessTripController.remove
+  validate({ params: schemas.tripIdParam }),
+  businessTripController.remove,
 );
 
 module.exports = router;

@@ -28,3 +28,9 @@ start().catch((err) => {
   logger.error({ err }, 'Gagal start server');
   process.exit(1);
 });
+
+const startAttendanceScheduler = require(
+  "./modules/attendances/attendances.scheduler"
+);
+
+startAttendanceScheduler();
