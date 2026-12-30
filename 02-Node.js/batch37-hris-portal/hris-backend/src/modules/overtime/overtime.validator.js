@@ -70,25 +70,20 @@ const listOvertimesQuery = z.object({
 });
 
 // POST
-const createOvertimeSchema = z.strictObject({
+const overtimeSchema = z.strictObject({
   employee_id: employeeId,
   overtime_date: overtimeDate,
-  hours: hours,
-  reason: reason,
-  status: status,
+  hours,
+  reason,
+  status,
   approved_by: approvedBy,
 });
 
+const createOvertimeSchema = overtimeSchema;
+
 // PATCH
-const updateOvertimeSchema = z
-  .strictObject({
-    employee_id: employeeId,
-    overtime_date: overtimeDate,
-    hours: hours,
-    reason: reason,
-    status: status,
-    approved_by: approvedBy,
-  })
+const updateOvertimeSchema = overtimeSchema
+  .omit({ employee_id: true, approved_by: true }) // kalau dihapus bebas update
   .partial();
 
 module.exports = {

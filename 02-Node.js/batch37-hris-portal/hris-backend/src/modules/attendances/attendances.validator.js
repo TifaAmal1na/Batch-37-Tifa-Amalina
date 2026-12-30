@@ -1,3 +1,4 @@
+
 const { z } = require("zod");
 
 const attendanceStatuses = ["Present", "Sick", "Leave", "Alpha"];
@@ -20,26 +21,26 @@ const listAttendancesQuery = z.object({
   order: z.enum(["asc", "desc"]).default("desc"),
 });
 
-const createAttendanceSchema = z
-  .object({
-    attendance_date: z.iso.date(),
-    check_in: z.coerce.date().nullable().optional(),
-    check_out: z.coerce.date().nullable().optional(),
-    status: z.enum(attendanceStatuses).default("Present"),
-    notes: z.string().max(255).nullable().optional(),
-    employee_id: z.coerce.number().int().positive(),
-  })
-  .strict();
+// Schema utama
+const attendanceSchema = z.strictObject({
+  attendance_date: z.iso.date(),
+  check_in: z.coerce.date().nullable().optional(),
+  check_out: z.coerce.date().nullable().optional(),
+  status: z.enum(attendanceStatuses).default("Present"),
+  notes: z.string().max(255).nullable().optional(),
+  employee_id: z.coerce.number().int().positive(),
+});
 
-const updateAttendanceSchema = z
-  .object({
-    attendance_date: z.iso.date().optional(),
-    check_in: z.coerce.date().nullable().optional(),
-    check_out: z.coerce.date().nullable().optional(),
-    status: z.enum(attendanceStatuses).optional(),
-    notes: z.string().max(255).nullable().optional(),
-  })
-  .strict();
+// POST
+const createAttendanceSchema = attendanceSchema;
+
+// PATCH
+const updateAttendanceSchema = attendanceSchema
+  .omit({ employee_id: true })
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Minimal satu field harus diisi",
+  });
 
 module.exports = {
   attendanceIdParam,
